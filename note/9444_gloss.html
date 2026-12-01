@@ -189,32 +189,71 @@ footer{max-width:900px;margin:0 auto;padding:10px 16px 60px;color:var(--muted);f
 .gsearch{position:sticky;top:52px;z-index:5;background:var(--bg);padding:8px 0 6px}
 .gsearch input{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
 .gsearch .cnt{font-size:12.5px;color:var(--muted);margin-top:4px}
+.term{position:relative}
+.term .tn{padding-right:40px}
+.favb{position:absolute;top:6px;right:6px;width:36px;height:36px;border:none;background:none;font-size:22px;line-height:36px;cursor:pointer;color:var(--muted);padding:0}
+.favb.on{color:#f5a623}
+.gbar{display:flex;gap:8px;align-items:center}
+.gbar input{flex:1;min-width:0}
+.favt{flex:none;font-size:14px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);cursor:pointer;white-space:nowrap}
+.favt.on{background:#f5a623;border-color:#f5a623;color:#fff}
+.gempty{display:none;text-align:center;color:var(--muted);padding:30px 10px}
+.sec.gl-hide{display:none}
 .sec{scroll-margin-top:130px}
 .cmp th:first-child,.cmp td:first-child{font-weight:600;min-width:84px}
 </style>
 <section class="sec" id="g0" data-en="0. How to use" data-zh="0. 使用说明">
 <h2><span class="no">0</span><e>COMP9444 technical-term glossary</e><z>COMP9444 技术术语速查表</z></h2>
 <p class="src"><e>Based on the COMP9444 26T3 lecture slides and the review lecture</e><z>依据 COMP9444 26T3 课件与复习讲义整理</z></p>
-<p><e>Each card gives: the term (English + Chinese), <span class="lb d" style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--def);color:var(--def-b);font-weight:700">DEFINITION</span> a concise technical explanation, <span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--ex);color:var(--ex-b);font-weight:700">USE</span> where it is used, and, in grey, the formula (for reference only). Terms are grouped by topic in course order; §13 puts easily-confused terms side by side. The search box stays at the top while you scroll.</e><z>每张卡片包括：术语（中英文）、<span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--def);color:var(--def-b);font-weight:700">定义</span> 简明的专业解释、<span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--ex);color:var(--ex-b);font-weight:700">应用</span> 用在哪里，以及灰色小字的公式（仅供参考）。术语按课程顺序分主题排列；§13 把容易混淆的术语放在一起对比。搜索框在滚动时始终固定在顶部。</z></p>
+<p><e>Each card gives: the term (English + Chinese), <span class="lb d" style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--def);color:var(--def-b);font-weight:700">DEFINITION</span> a concise technical explanation, <span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--ex);color:var(--ex-b);font-weight:700">USE</span> where it is used, and, in grey, the formula (for reference only). Terms are grouped by topic in course order; §13 puts easily-confused terms side by side. The search box stays at the top while you scroll. Tap ☆ on a card to save it, then tap ★ Saved to show only your saved terms (saved in this browser).</e><z>每张卡片包括：术语（中英文）、<span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--def);color:var(--def-b);font-weight:700">定义</span> 简明的专业解释、<span style="font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--ex);color:var(--ex-b);font-weight:700">应用</span> 用在哪里，以及灰色小字的公式（仅供参考）。术语按课程顺序分主题排列；§13 把容易混淆的术语放在一起对比。搜索框在滚动时始终固定在顶部。点卡片右上角的 ☆ 收藏，再点 ★ 收藏 按钮即可只看收藏的术语（保存在当前浏览器中）。</z></p>
 </section>
-<div class="gsearch"><input id="gq" type="search" placeholder="Search / 搜索 (e.g. dropout, 注意力, KL)" autocomplete="off"><div class="cnt" id="gcnt"></div></div>
+<div class="gsearch"><div class="gbar"><input id="gq" type="search" placeholder="Search / 搜索 (e.g. dropout, 注意力, KL)" autocomplete="off"><button class="favt" id="gfav" type="button">★ <e>Saved</e><z>收藏</z> <span id="gfn">0</span></button></div><div class="cnt" id="gcnt"></div></div>
+<div class="gempty" id="gempty"><e>No saved terms yet. Tap ☆ on any card to save it.</e><z>还没有收藏。点卡片右上角的 ☆ 即可收藏。</z></div>
 <script>
 (function(){
   function run(){
     var q=document.getElementById('gq'); if(!q) return;
+    var KEY='comp9444-glossary-favs', favs={};
+    try{favs=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){favs={};}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(favs));}catch(e){}}
     var cards=[].slice.call(document.querySelectorAll('.term'));
-    var cnt=document.getElementById('gcnt');
-    function upd(){
-      var v=q.value.trim().toLowerCase(), n=0;
-      cards.forEach(function(c){var ok=!v||c.textContent.toLowerCase().indexOf(v)>=0;c.style.display=ok?'':'none';if(ok)n++;});
-      cnt.textContent=v?(n+' / '+cards.length):(cards.length+' terms · 个术语');
-      if(v){var f=cards.find(function(c){return c.style.display!=='none'});if(f){var y=f.getBoundingClientRect().top+window.scrollY-140;window.scrollTo({top:y});}}
+    var secs=[].slice.call(document.querySelectorAll('section.sec')).filter(function(s){return s.querySelector('.term');});
+    var cmpSec=document.getElementById('g13');
+    var cnt=document.getElementById('gcnt'), ft=document.getElementById('gfav'), fn=document.getElementById('gfn'), empty=document.getElementById('gempty');
+    var only=false;
+    cards.forEach(function(c){
+      var tn=c.querySelector('.tn'); var id=tn.firstChild.textContent.trim(); c.dataset.fid=id;
+      var b=document.createElement('button'); b.type='button'; b.className='favb'; b.setAttribute('aria-label','save');
+      b.addEventListener('click',function(){ if(favs[id]) delete favs[id]; else favs[id]=1; save(); upd(false); });
+      c.appendChild(b);
+    });
+    function upd(scroll){
+      var v=q.value.trim().toLowerCase(), n=0, nf=0;
+      cards.forEach(function(c){
+        var f=!!favs[c.dataset.fid]; if(f) nf++;
+        var b=c.querySelector('.favb'); b.textContent=f?'★':'☆'; b.classList.toggle('on',f);
+        var ok=(!v||c.textContent.toLowerCase().indexOf(v)>=0)&&(!only||f);
+        c.style.display=ok?'':'none'; if(ok)n++;
+      });
+      fn.textContent=nf; ft.classList.toggle('on',only);
+      secs.forEach(function(s){
+        var any=[].some.call(s.querySelectorAll('.term'),function(c){return c.style.display!=='none';});
+        s.classList.toggle('gl-hide',(only||v)&&!any);
+      });
+      if(cmpSec) cmpSec.classList.toggle('gl-hide',only);
+      empty.style.display=(only&&n===0)?'block':'none';
+      cnt.textContent=(v||only)?(n+' / '+cards.length):(cards.length+' terms · 个术语');
+      if(scroll&&(v||only)){var f2=cards.find(function(c){return c.style.display!=='none'});
+        if(f2){window.scrollTo({top:f2.getBoundingClientRect().top+window.scrollY-140});}}
     }
-    q.addEventListener('input',upd); upd();
+    q.addEventListener('input',function(){upd(true);});
+    ft.addEventListener('click',function(){only=!only;upd(true);});
+    upd(false);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
 </script>
+
 
 <section class="sec" id="g1" data-en="1. Neurons and perceptrons" data-zh="1. 神经元与感知机">
 <h2><span class="no">1</span><e>Neurons and perceptrons</e><z>神经元与感知机</z></h2>
@@ -1488,7 +1527,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </section>
 
 </main>
-<footer><e>Review notes compiled from the 26T3 lecture slides. Practice questions are original, written in the style of the sample exam. Tap an option to check it; tap "Show answer" for worked solutions.</e><z>本复习讲义依据 26T3 课程讲义整理；练习题为仿照样卷风格原创。点击选项即可判分，点击“显示答案”查看详解。</z></footer>
+<footer><e>Glossary compiled from the COMP9444 26T3 lecture slides and review notes. Saved terms are stored in this browser.</e><z>本术语表依据 COMP9444 26T3 课件与复习讲义整理；收藏内容保存在当前浏览器中。</z></footer>
 <button class="btn" id="totop" aria-label="top">↑</button>
 <script>
 (function(){
